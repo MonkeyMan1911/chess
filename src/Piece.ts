@@ -1,19 +1,23 @@
 import { Actor, Engine } from "excalibur";
 import { PieceImages } from "./resources";
 import { BoardSquare } from "./BoardSquare";
+import { RayCasting } from "./RayCasting";
 
-type PieceColor = "Black" | "White"
+export type PieceColor = "Black" | "White"
 export type PieceType = "Pawn" | "Knight" | "Bishop" | "Rook" | "Queen" | "King";
+export type PieceSide = "King" | "Queen"
 
 export class Piece extends Actor {
     private pieceColor: PieceColor;
     public getPieceColor() { return this.pieceColor }
     private pieceType: PieceType;
     public getPieceType() { return this.pieceType }
+    private pieceSide: PieceSide;
+    public getPieceSide() { return this.pieceSide }
 
     public hasMoved: boolean = false;
 
-    constructor(pieceColor: PieceColor, pieceType: PieceType) {
+    constructor(pieceColor: PieceColor, pieceType: PieceType, pieceSide: PieceSide) {
         super({
             name: pieceColor + " " + pieceType,
             height: 16,
@@ -23,6 +27,7 @@ export class Piece extends Actor {
 
         this.pieceColor = pieceColor
         this.pieceType = pieceType
+        this.pieceSide = pieceSide
     }
 
     public canMove(currentSquare: BoardSquare, toSquare: BoardSquare) {
@@ -42,7 +47,11 @@ export class Piece extends Actor {
                 return Math.abs(toPos[0] - currentPos[0]) === 1 && Math.abs(toPos[1] - currentPos[1]) === 2 ||
                        Math.abs(toPos[0] - currentPos[0]) === 2 && Math.abs(toPos[1] - currentPos[1]) === 1
             case "King":
-                // TODO: Add 'check' logic
+                if (toSquare.getPiece()?.getPieceType() === "Rook" || Math.abs(currentPos[0] - toPos[0]) === 2) {
+                    const side: PieceSide = currentPos[0] - toPos[0] === 2 ? "Queen" : "King"
+                    return RayCasting.canCastle(side, this.pieceColor)
+                }
+
                 return (Math.abs(toPos[0] - currentPos[0]) === 1 && Math.abs(toPos[1] - currentPos[1]) == 0) || 
                        (Math.abs(toPos[0] - currentPos[0]) === 0 && Math.abs(toPos[1] - currentPos[1]) == 1) ||
                        (Math.abs(toPos[0] - currentPos[0]) === 1 && Math.abs(toPos[1] - currentPos[1]) == 1)

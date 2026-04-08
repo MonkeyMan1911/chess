@@ -92,20 +92,40 @@ export class BoardSquare extends Actor {
             } 
             // Valid move
             else if (GameVariables.clickedPiece?.canMove(GameVariables.clickedSquare!, this) && this.hasShadow()) { 
-                if (this.hasPiece()) {
-                    this.removeChild(this.containedPiece!)
-                }
-                GameVariables.clickedSquare?.removeChild(GameVariables.clickedPiece!)
-                GameVariables.clickedSquare!.containedPiece = null
-                GameVariables.clickedPiece.hasMoved = true
-                this.assignPiece(GameVariables.clickedPiece!)
+    if (this.hasPiece()) {
+        this.removeChild(this.containedPiece!)
+    }
+    GameVariables.clickedSquare?.removeChild(GameVariables.clickedPiece!)
+    GameVariables.clickedSquare!.containedPiece = null
+    GameVariables.clickedPiece.hasMoved = true
+    this.assignPiece(GameVariables.clickedPiece!)
 
-                GameVariables.clicked = false
-                GameVariables.clickedSquare = null
-                GameVariables.clickedPiece = null
+    // Handle castling rook movement
+    const piece = GameVariables.clickedPiece
+    const fromPos = GameVariables.clickedSquare!.getArrayPos()
+    const toPos = this.getArrayPos()
+    if (piece.getPieceType() === "King" && Math.abs(toPos[0] - fromPos[0]) === 2) {
+        const row = fromPos[1]
+        const isKingside = toPos[0] > fromPos[0]
+        const rookFromCol = isKingside ? 7 : 0
+        const rookToCol = isKingside ? 5 : 3
 
-                board.removeShadows()
-            }
+        const rookFromSquare = board.getSquare(rookFromCol, row)
+        const rookToSquare = board.getSquare(rookToCol, row)
+        const rook = rookFromSquare.getPiece()!
+
+        rookFromSquare.removeChild(rook)
+        rookFromSquare.containedPiece = null
+        rook.hasMoved = true
+        rookToSquare.assignPiece(rook)
+    }
+
+    GameVariables.clicked = false
+    GameVariables.clickedSquare = null
+    GameVariables.clickedPiece = null
+
+    board.removeShadows()
+}
             // else : invalid move, do nothing — keeps selection active
         })
     }

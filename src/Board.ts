@@ -1,6 +1,6 @@
 import { Actor, vec } from "excalibur";
 import { BoardSquare, SquareColor } from "./BoardSquare";
-import { Piece, PieceType } from "./Piece";
+import { Piece, PieceSide, PieceType } from "./Piece";
 
 const SQUARE_SIZE = 16;
 const BOARD_SIZE = 8;
@@ -34,6 +34,10 @@ export class Board extends Actor {
         }
     }
 
+    public getSquare(col: number, row: number): BoardSquare {
+        return this.squaresArray[(BOARD_SIZE - 1) - row][col]
+    }
+
     public addPiece(piece: Piece, coords: [number, number]): void {
         const arrayRow = (BOARD_SIZE - 1) - coords[1];
         const arrayCol = coords[0];
@@ -46,11 +50,13 @@ export class Board extends Actor {
     public setupInitialPosition(): void {
         const backRank: PieceType[] = ["Rook", "Knight", "Bishop", "Queen", "King", "Bishop", "Knight", "Rook"]
 
+        let side: PieceSide = "Queen"
         for (let col = 0; col < BOARD_SIZE; col++) {
-            this.addPiece(new Piece("White", backRank[col]), [col, 0])
-            this.addPiece(new Piece("White", "Pawn"),        [col, 1])
-            this.addPiece(new Piece("Black", "Pawn"),        [col, 6])
-            this.addPiece(new Piece("Black", backRank[col]), [col, 7])
+            side = col === 4 ? "King" : "Queen"
+            this.addPiece(new Piece("White", backRank[col], side), [col, 0])
+            this.addPiece(new Piece("White", "Pawn", side),        [col, 1])
+            this.addPiece(new Piece("Black", "Pawn", side),        [col, 6])
+            this.addPiece(new Piece("Black", backRank[col], side), [col, 7])
         }
     }
 
